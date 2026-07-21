@@ -84,11 +84,27 @@ uv sync
 uv run pytest
 ```
 
-Tests cover circuit building, validation, simulation, statevectors, and transpilation — everything that runs offline. The token-gated tools are thin wrappers over `qiskit-ibm-runtime` and aren't unit-tested.
+**28 tests**, all passing offline against Qiskit 2.5 / Aer. They cover circuit
+building, validation, simulation, statevectors, and transpilation — everything that
+runs without a token. The token-gated tools (`submit_to_hardware`,
+`check_job_status`) are thin wrappers over `qiskit-ibm-runtime` and aren't
+unit-tested.
+
+If `uv run pytest` reports `ModuleNotFoundError: No module named 'qiskit_mcp'`, the
+virtualenv is stale — usually because the project directory was moved after the venv
+was created. `rm -rf .venv && uv sync` fixes it.
 
 ## What's next
 
-A Dyson sphere simulation — orbital mechanics and energy capture around a star.
+- **Noise models.** `run_simulation` is noiseless today; Aer can simulate a real
+  device's noise profile, which would let you compare ideal vs. realistic results
+  without burning hardware queue time. Highest value per unit of effort.
+- **Multi-circuit batching** for `submit_to_hardware` — real-device queue time
+  dominates, so submitting several circuits in one job is a large practical win.
+- **Persist `circuit_id`s** across restarts. They're in-memory now, so a server
+  restart loses references mid-conversation.
+- **Cover the IBM path** with recorded/mocked runtime responses, so the token-gated
+  tools aren't entirely untested.
 
 ## License
 
